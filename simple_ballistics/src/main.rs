@@ -1,17 +1,17 @@
-use std::fmt;
+use std::{f64::consts::PI, fmt};
 
-const ACCEL_G: f32 = -9.81;
+const ACCEL_G: f64 = -9.81;
 
 pub struct Ballistics {
-    dt: f32,
-    y0: f32,
-    time: f32,
-    v0: f32,
-    angle: f32,
+    dt: f64, // time step
+    y0: f64, // altitude
+    time: f64,
+    v0: f64,
+    angle: f64,
 }
 
 impl Ballistics {
-    pub fn new(dt: f32, v0: f32, angle: f32) -> Self {
+    pub fn new(dt: f64, v0: f64, angle: f64) -> Self {
         Self {
             dt,
             y0: 0.0,
@@ -21,17 +21,17 @@ impl Ballistics {
         }
     }
 
-    pub fn drop(&mut self, step: u32) -> f32 {
-        self.time = step as f32 * self.dt;
+    pub fn drop(&mut self, step: u32) -> f64 {
+        self.time = step as f64 * self.dt;
 
         self.y0 + self.v0 * self.angle.sin() * self.time + (self.time * self.time) * ACCEL_G / 2.0
     }
 
-    pub fn range(&mut self, step: u32) -> f32 {
-        self.angle.cos() * self.v0 * self.dt * step as f32
+    pub fn range(&mut self, step: u32) -> f64 {
+        self.angle.cos() * self.v0 * self.dt * step as f64
     }
 
-    pub fn get_time(&mut self) -> f32 {
+    pub fn get_time(&mut self) -> f64 {
         self.time
     }
 }
@@ -44,9 +44,9 @@ impl fmt::Display for Ballistics {
 
 pub struct BallisticsResults {
     step: u32,
-    time: f32,
-    drop: f32,
-    range: f32,
+    time: f64,
+    drop: f64,
+    range: f64,
 }
 
 impl BallisticsResults {
@@ -80,6 +80,7 @@ impl Clone for BallisticsResults {
     }
 }
 
+#[derive(Debug)]
 pub struct Point {
     x: f64,
     y: f64,
@@ -117,8 +118,8 @@ fn simulate_trajectory(v0: f64, angle_deg: f64, mass_kg: f64, area_m2: f64, cd: 
 }
 
 fn simulate() {
-    let angle_deg: f32 = 0.325;
-    let radians: f32 = angle_deg * 3.141516 / 180.0;
+    let angle_deg: f64 = 0.325;
+    let radians: f64 = angle_deg.to_radians();
 
     let mut ballistic = Ballistics::new(0.001, 360.0, radians); // 304 for 1000 feet/seconds
 
@@ -159,4 +160,18 @@ fn simulate() {
 
 fn main() {
     simulate();
+    let angle_deg: f64 = 0.325;
+    let  v0= 360.0 ;
+    let  mass_kg = 0.0025919564 ;
+    let diameter:f64 = 0.005588;
+    let area_m2:f64 = PI*diameter*diameter/4.0;
+    let cd = 0.24; // typical for a .22 lr bullet
+    let output = simulate_trajectory(v0, angle_deg, mass_kg, area_m2, cd);
+    for e in output{
+        println!("{:?}", e)
+    }
 }
+/*
+https://www.mcarbo.com/22LR-Ballistics-Chart
+
+*/
