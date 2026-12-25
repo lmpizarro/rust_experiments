@@ -1,0 +1,33 @@
+# Benchmark
+SPY
+
+# Defensive & Staples
+KO
+PEP
+JNJ
+COST
+
+# Financials, Energy & Industrials
+JPM
+XOM
+LMT
+CAT
+
+# Healthcare & International
+UNH
+LLY
+EWZ
+
+# Tech
+AAPL
+AVGO
+AMZN
+GOOGL
+ADI
+TXN
+META
+#    let symbols = vec![
+#        "AAPL",  "SPY", "UNH", "PEP", "LLY",  "EWZ", "JPM", "KO", "JNJ", "XOM", "LMT", //"AVGO", "ADI", "TXN",  "GOOGL", "AMZN", "NVDA", "META"
+#    ];
+#    // let symbols = vec!["VIST", "AGRO", "YPF", "CEPU", "GGAL", "CRESY", "BBAR", "BMA", "EDN", "TEO", "TGS", "TS" ];
+
