@@ -29,7 +29,7 @@ async fn main() -> Result<()> {
 
     let benchmark = "SPY";
 
-    let mut symbols = load_tickers("/home/lmpi/projects/rust/finance/yfinance_01/src/tickers.txt")?;
+    let mut symbols = load_tickers("src/tickers.txt")?;
     if !symbols.iter().any(|s| s == benchmark) {
         symbols.push(benchmark.to_string());
     }
@@ -42,7 +42,7 @@ async fn main() -> Result<()> {
     let lazy_frames: Vec<LazyFrame> = dfs.into_iter().map(|df| df.lazy()).collect();
     let combined = concat(&lazy_frames, UnionArgs::default())?;
 
-    let mut features = combined
+    let features = combined
         .sort(["symbol", "ts"], SortMultipleOptions::default())
         .with_columns([
             // Daily percentage return per symbol
@@ -62,6 +62,31 @@ async fn main() -> Result<()> {
         .filter(col("daily_return").is_not_null())
         .collect()?;
 
+    let dist_matrix = calculate_mantegna_distance_matrix(&features)?;
+    println!("mantegna dist matrix {}", dist_matrix);
+
+    // 1. Filter out the benchmark ticker ("SPY") from `features`
+    let investable_features = features
+        .clone()
+        .lazy()
+        .filter(col("symbol").neq(lit("SPY")))
+        .collect()?;
+
+
+    let spearman_dist = calculate_spearman_mantegna_matrix(&investable_features)?;
+    println!("spearman mantegna {}", spearman_dist);
+
+    let hrp_weights = calculate_hrp_weights(&investable_features, &spearman_dist)?;
+    println!("HRP Portfolio Allocation:\n{}", hrp_weights);
+
+    let backtest_df = backtest_hrp_vs_benchmark(&features, &hrp_weights, "SPY", 0.045)?;
+    println!("Backtest Comparison (HRP vs. Equal Weight vs. SPY):\n{}", backtest_df);
+ 
+
+    Ok(())
+}
+
+fn test_other_things( mut features: &mut DataFrame) -> Result<()> {
     println!("{}", features.tail(Some(10)));
 
     let mut out = File::create("market_ohlcv_features.parquet")?;
@@ -99,25 +124,6 @@ async fn main() -> Result<()> {
     let corr_matrix = calculate_correlation_matrix(&features)?;
     println!("{}", corr_matrix);
 
-    let dist_matrix = calculate_mantegna_distance_matrix(&features)?;
-    println!("mantegna dist matrix {}", dist_matrix);
-
-    // 1. Filter out the benchmark ticker ("SPY") from `features`
-    let investable_features = features
-        .clone()
-        .lazy()
-        .filter(col("symbol").neq(lit("SPY")))
-        .collect()?;
-
-
-    let spearman_dist = calculate_spearman_mantegna_matrix(&investable_features)?;
-    println!("spearman mantegna {}", spearman_dist);
-
-    let hrp_weights = calculate_hrp_weights(&investable_features, &spearman_dist)?;
-    println!("HRP Portfolio Allocation:\n{}", hrp_weights);
-
-    let backtest_df = backtest_hrp_vs_benchmark(&features, &hrp_weights, "SPY", 0.045)?;
-    println!("Backtest Comparison (HRP vs. Equal Weight vs. SPY):\n{}", backtest_df);
-    
+   
     Ok(())
 }
